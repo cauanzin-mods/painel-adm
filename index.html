@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(180deg,#eaf2ff,#ffffff);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial;
+}
+
+.card{
+  background:#ffffffdd;
+  backdrop-filter:blur(10px);
+  padding:24px;
+  border-radius:20px;
+  width:340px;
+  box-shadow:0 10px 40px rgba(0,0,0,.15);
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.pause{background:#fde047}
+.play{background:#4ade80}
+.ban{background:#f87171;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h3>👑 Painel Admin</h3>
+  <p id="info"></p>
+
+  <button class="pause" onclick="pausar()">⏸️ Pausar</button>
+  <button class="play" onclick="retomar()">▶️ Retomar</button>
+  <button class="ban" onclick="banir()">⛔ Banir</button>
+</div>
+
+<script>
+function load(){
+  let d=JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(!d){info.innerText="Nenhuma KEY";return;}
+  info.innerHTML=`
+  🔑 ${d.key}<br>
+  ⏳ ${d.dias} dias<br>
+  ⛔ Banida: ${d.banida?"SIM":"NÃO"}<br>
+  ⏸️ Pausada: ${d.pausada?"SIM":"NÃO"}
+  `;
+}
+function pausar(){
+  let d=JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(d && !d.pausada && d.ativada){
+    d.pausada=true;
+    d.pauseInicio=Date.now();
+    localStorage.setItem("KEY_DATA",JSON.stringify(d));
+  }
+  load();
+}
+function retomar(){
+  let d=JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(d && d.pausada){
+    d.expira+=Date.now()-d.pauseInicio;
+    d.pausada=false;
+    localStorage.setItem("KEY_DATA",JSON.stringify(d));
+  }
+  load();
+}
+function banir(){
+  let d=JSON.parse(localStorage.getItem("KEY_DATA"));
+  if(d){d.banida=true;localStorage.setItem("KEY_DATA",JSON.stringify(d));}
+  load();
+}
+load();
+</script>
+
+</body>
+  </html>
